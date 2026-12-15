@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>EventSource 流式测试</title>
+<style>
+  body{font-family:system-ui;max-width:760px;margin:40px auto;padding:0 16px}
+  pre{border:1px solid #ddd;border-radius:8px;padding:12px;min-height:120px;white-space:pre-wrap}
+</style>
+<h3>EventSource 流式测试</h3>
+<input id="q" size="50" value="用一句话介绍 FastAPI">
+<button onclick="go()">发送</button>
+<pre id="out"></pre>
+<script>
+let es;
+function go() {
+  const out = document.getElementById('out');
+  out.textContent = '';
+  if (es) es.close();
+  es = new EventSource('/chat/stream?q=' + encodeURIComponent(document.getElementById('q').value));
+  es.onmessage = e => {
+    if (e.data === '[DONE]') { es.close(); return; }
+    const d = JSON.parse(e.data);
+    if (d.error) { out.textContent += '\n[错误] ' + d.error; es.close(); return; }
+    out.textContent += d.delta;
+  };
+  es.onerror = () => { out.textContent += '\n[连接中断]'; es.close(); };
+}
+</script>
