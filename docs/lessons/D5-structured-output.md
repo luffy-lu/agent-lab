@@ -2,7 +2,7 @@
 
 - 日期：12/16 周三
 - 用时：2h
-- 改动：`src/notebooks/0w-20261217/*`、`src/api/main.py`
+- 改动：`src/notebooks/0w-20261216/*`、`src/api/main.py`
 - 前置：D4 完成（async client、`settings`、`client` 在 `src/llm.py`）
 
 ## Why（只读）
@@ -39,7 +39,7 @@
 
 ### S1（20 分钟）先看清"不约束"和"约束"的差别
 
-新建 `src/notebooks/0w-20261217/structured_output.py`：
+新建 `src/notebooks/0w-20261216/structured_output.py`：
 
 ```python
 from openai import OpenAI
@@ -52,7 +52,10 @@ client = OpenAI(
 )
 
 TEXT = "张三，5年 Python 后端经验，熟悉 FastAPI、Docker、LangChain。"
-SYSTEM = "提取这个人的姓名、技能列表、工作年限，输出 JSON。"
+SYSTEM = (
+    "提取这个人的姓名、技能列表、工作年限，只输出 JSON，"
+    "字段名必须是 name（字符串）、skills（字符串数组）、years（整数）。"
+)
 
 
 def call(json_mode: bool) -> str:
@@ -80,7 +83,7 @@ print(repr(call(True)))
 
 ```bash
 cd ~/ai/agent-lab
-PYTHONPATH=. uv run python src/notebooks/0w-20261217/structured_output.py
+PYTHONPATH=. uv run python src/notebooks/0w-20261216/structured_output.py
 ```
 
 **预期**：
@@ -238,13 +241,13 @@ async def extract(req: ExtractRequest):
     return await extract_resume(req.text)
 ```
 
-**预期**：正常样本一次过；异常文本（如"工作年限不详"）可能在 uvicorn 终端看到 `logger.warning` 的重试日志，再失败返回 502。
+**预期**：正常样本一次过。第一次输出不合法时会看到 1 条 warning，然后第二次成功；**只出现 1 条 warning 是正常的**——说明重试救回来了。只有两次都不合法才会出现 2 条 warning 并返回 502。可以用 `src/notebooks/0w-20261216/check_retry.py` 用假 client 固定验证这两条路径。
 
 **S4 判据**：能指着代码说清"为什么最多两次""为什么重试要带上 assistant 的原输出"（不带，模型不知道错在哪）。
 
 ### S5（10 分钟）跑 5 段脏数据
 
-新建 `src/notebooks/0w-20261217/check_extract.py`：
+新建 `src/notebooks/0w-20261216/check_extract.py`：
 
 ```python
 from fastapi.testclient import TestClient
@@ -269,7 +272,7 @@ with TestClient(app) as c:
 ```
 
 ```bash
-PYTHONPATH=. uv run python src/notebooks/0w-20261217/check_extract.py
+PYTHONPATH=. uv run python src/notebooks/0w-20261216/check_extract.py
 ```
 
 **预期**：至少 4/5 返回 200。**第 5 条可能也返回 200——但内容可能是编的。** 这不是 bug，是今天三道防线的边界：JSON mode 管语法、Pydantic 管结构，**没人管真假**。
@@ -299,7 +302,7 @@ curl -s -X POST http://127.0.0.1:8000/extract \
   -d '{"text":"张三，5年 Python 后端经验，熟悉 FastAPI、Docker"}'
 
 # 脏数据
-PYTHONPATH=. uv run python src/notebooks/0w-20261217/check_extract.py
+PYTHONPATH=. uv run python src/notebooks/0w-20261216/check_extract.py
 ```
 
 ## Done
@@ -317,6 +320,7 @@ PYTHONPATH=. uv run python src/notebooks/0w-20261217/check_extract.py
 | 报错 / 现象 | 原因 | 解法 |
 |---|---|---|
 | 400 / 提示 response_format 必须包含 json | prompt 里没有 "json" | 系统提示词保留 "JSON" |
+| `解析失败: Field required`（如模型输出了 `years_of_experience`） | 只说了"输出 JSON"，没规定字段名；JSON mode 只管语法不管字段 | 在 prompt 里写死字段名和类型（本课 S1 的 SYSTEM 已这样写）；这也是 S4 重试存在的原因 |
 | 输出带 ```json 代码块 | 没传 JSON mode 或模型不配合 | 确认传了 `response_format`；仍出现就按解析失败走重试 |
 | `ValidationError: Input should be a valid integer` | 模型给了 "5年" / "三年半" | prompt 加示例；重试里附错误；别放宽成 `str` 逃避 |
 | 测试里 `Event loop is closed` | `TestClient` 没当上下文管理器 | `with TestClient(app) as c:` |

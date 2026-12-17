@@ -1,14 +1,16 @@
 import json
 import asyncio
 import time
-
-from llm import client
+import logging
+from src.llm import client
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 from openai import OpenAI, AsyncOpenAI
 from src.config import settings
 from fastapi.responses import StreamingResponse
+
+logger = logging.getLogger("agent_lab")
 
 app = FastAPI(title="agent-lab")
 
@@ -138,3 +140,54 @@ async def block():
 async def nonblock():
     await asyncio.sleep(2) # 异步等待：让出事件循环
     return {"mode": "nonblock"}
+
+
+class ResumeInfo(BaseModel):
+    name: str = Field(..., min_length=1, max_length=50)
+    skills: list[str] = Field(default_factory=list)
+    years: int = Field(..., ge=0, le=60)
+
+
+class ExtractRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=5000)
+
+
+EXTRACT_SYSTEM = (
+    "你是信息抽取器。只输出一个 JSON 对象，不要解释，不要 markdown 代码块。"
+    "字段：name（字符串）、skills（字符串数组）、years（整数，工作年限）。"
+)
+
+
+async def extract_resume(text: str) -> ResumeInfo:
+    messages = [
+        {"role": "system", "content": EXTRACT_SYSTEM},
+        {"role": "user", "content": text},
+    ]
+    for attempt in range(2):               # 0 = 首次，1 = 重试一次
+        resp = await client.chat.completions.create(
+            model=settings.model,
+            messages=messages,
+            response_format={"type": "json_object"},
+            temperature=0,
+            extra_body={"thinking": {"type": "disabled"}},
+        )
+        content = resp.choices[0].message.content or ""
+        try:
+            return ResumeInfo.model_validate(json.loads(content))
+        except (json.JSONDecodeError, ValidationError) as e:
+            logger.warning("extract 第 %d 次输出不合法: %s", attempt + 1, e)
+            if attempt == 1:
+                raise HTTPException(status_code=502, detail=f"模型两次输出都不合法: {e}")
+            messages.append({"role": "assistant", "content": content})
+            messages.append({
+                "role": "user",
+                "content": f"你刚才的输出不合法：{e}。请只输出符合要求的 JSON。",
+            })
+    raise HTTPException(status_code=500, detail="unreachable")
+
+
+@app.post("/extract", response_model=ResumeInfo)
+async def extract(req: ExtractRequest):
+    return await extract_resume(req.text)
+
+    
