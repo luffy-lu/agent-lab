@@ -38,6 +38,9 @@ uv run python scripts/push_lesson.py --date 2026-12-18 --dry-run
 
 # 立刻推送今天的"明天课程"
 uv run python scripts/push_lesson.py
+
+# 补推今天及之前的所有课程（按 28KB 自动分批；会消耗多条免费额度）
+uv run python scripts/push_lesson.py --catchup
 ```
 
 ## 定时任务（已装好）

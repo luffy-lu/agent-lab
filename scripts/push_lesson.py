@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LESSONS_DIR = ROOT / "docs" / "lessons"
 TZ = ZoneInfo("Asia/Shanghai")
 WEEKDAYS = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
-MAX_CONTENT = 30_000
+MAX_CONTENT_BYTES = 28_000
 
 load_dotenv(ROOT / ".env")
 
@@ -61,11 +61,40 @@ def lesson_for(target: date) -> dict | None:
     return None
 
 
+def truncate_bytes(text: str, limit: int) -> str:
+    data = text.encode("utf-8")
+    if len(data) <= limit:
+        return text
+    return data[:limit].decode("utf-8", errors="ignore") + "\n\n…（内容过长已截断）"
+
+
+def build_batches(lessons: list[dict], limit: int = MAX_CONTENT_BYTES) -> list[list[dict]]:
+    """把多节课按字节数切成若干条消息（Server酱正文上限 32KB）。"""
+    separator = "\n\n---\n\n"
+    batches: list[list[dict]] = []
+    current: list[dict] = []
+    size = 0
+    for item in lessons:
+        chunk = item["text"].strip()
+        extra = len(separator.encode()) if current else 0
+        chunk_size = len(chunk.encode())
+        if current and size + extra + chunk_size > limit:
+            batches.append(current)
+            current = []
+            size = 0
+            extra = 0
+        current.append(item)
+        size += extra + chunk_size
+    if current:
+        batches.append(current)
+    return batches
+
+
 def send_serverchan(sendkey: str, title: str, content: str) -> tuple[bool, str]:
     title = " ".join(title.split())  # title 不能含换行
     resp = httpx.post(
         f"https://sctapi.ftqq.com/{sendkey}.send",
-        data={"title": title, "desp": content[:MAX_CONTENT]},
+        data={"title": title, "desp": truncate_bytes(content, MAX_CONTENT_BYTES)},
         timeout=30,
     )
     resp.raise_for_status()
@@ -77,12 +106,40 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="推送明天的课程到微信")
     parser.add_argument("--date", help="目标日期，格式 YYYY-MM-DD；默认明天")
     parser.add_argument("--test", action="store_true", help="发送一条测试消息")
+    parser.add_argument(
+        "--catchup",
+        action="store_true",
+        help="补推今天及之前的全部课程（自动分批）",
+    )
     parser.add_argument("--dry-run", action="store_true", help="只打印，不发送")
     args = parser.parse_args()
 
-    if args.test:
+    if args.test and args.catchup:
+        parser.error("--test 和 --catchup 不能同时使用")
+
+    messages: list[tuple[str, str]] = []
+
+    if args.catchup:
+        now = datetime.now(TZ)
+        today = now.date()
+        items = [
+            item
+            for item in parse_lessons()
+            if (item["month"], item["day"]) <= (today.month, today.day)
+        ]
+        items.sort(key=lambda item: (item["month"], item["day"], item["id"]))
+        batches = build_batches(items)
+        total = len(batches)
+        for index, batch in enumerate(batches, 1):
+            first, last = batch[0], batch[-1]
+            date_range = f"{first['month']}/{first['day']}–{last['month']}/{last['day']}"
+            title = f"补推 {index}/{total} · {first['id']}–{last['id']}（{date_range}）"
+            content = "\n\n---\n\n".join(item["text"].strip() for item in batch)
+            messages.append((title, content))
+    elif args.test:
         title = "agent-lab 推送测试"
         content = "如果你在微信看到这条消息，说明 Server酱 已配置成功。\n\n明天开始，每天 23:00 会推送第二天的课程。"
+        messages.append((title, content))
     else:
         if args.date:
             target = date.fromisoformat(args.date)
@@ -102,12 +159,14 @@ def main() -> int:
         else:
             title = f"明日课程 {lesson['id']} · {lesson['title']}"
             content = lesson["text"]
+        messages.append((title, content))
 
     if args.dry_run:
-        print("TITLE:", title)
-        print("CONTENT-LEN:", len(content))
-        print("-" * 60)
-        print(content[:1500])
+        for title, content in messages:
+            print("TITLE:", title)
+            print("CONTENT-BYTES:", len(content.encode()))
+            print("-" * 60)
+            print(content[:800])
         return 0
 
     sendkey = os.getenv("SERVERCHAN_SENDKEY", "").strip()
@@ -115,11 +174,13 @@ def main() -> int:
         print("缺少环境变量 SERVERCHAN_SENDKEY，请先写入 .env", file=sys.stderr)
         return 2
 
-    ok, message = send_serverchan(sendkey, title, content)
-    if not ok:
-        print(f"发送失败：{message}", file=sys.stderr)
-        return 1
-    print(f"已发送：{title}")
+    for title, content in messages:
+        ok, message = send_serverchan(sendkey, title, content)
+        if not ok:
+            print(f"发送失败：{message}", file=sys.stderr)
+            return 1
+        print(f"已发送：{title}")
+        print(content[:800])
     return 0
 
 
