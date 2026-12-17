@@ -197,6 +197,7 @@ curl -s -X POST http://127.0.0.1:8000/chat -H 'Content-Type: application/json' -
 | `settings.api_key` 取不到值 | 检查 `.env` 是否在仓库根目录、键名是否为 `DEEPSEEK_API_KEY`（有前缀） |
 | `ValidationError: Extra inputs are not permitted` | `extra="ignore"` |
 | `AttributeError: 'Settings' object has no attribute 'API_KEY'` | 属性名是字段名 `api_key`，不是环境变量名 |
+| 调 `/chat` 返回 401，报 `Your api key: ******** is invalid` | 把 `settings.api_key`（SecretStr 对象）直接传给了 OpenAI 客户端，SDK 拿到的字面量是 `**********` | 传 `settings.api_key.get_secret_value()`；或统一从 `src/llm.py` 导入 client |
 | 改 `.env` 不生效 | 重启 uvicorn；`--reload` 不监听 `.env` |
 | `.env` 出现在 `git status` | `.gitignore` 里 `.env` 那行没写，或文件已被 add；用 `git rm --cached .env` |
 | 模型名报错 | 确认是 `deepseek-flash` 或 `deepseek-v4-pro` |

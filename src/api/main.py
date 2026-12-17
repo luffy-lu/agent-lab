@@ -29,8 +29,11 @@ def echo(req: EchoRequest):
     return {"echo": req.text, "meta": req.meta}
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
-# client = OpenAI(api_key=settings.deepseek_api_key, base_url=settings.deepseek_base_url)
-client = AsyncOpenAI(api_key=settings.api_key, base_url=settings.base_url)
+# SecretStr 不能直接传给 OpenAI SDK：str(SecretStr) 是 "**********"
+client = AsyncOpenAI(
+    api_key=settings.api_key.get_secret_value(),
+    base_url=settings.base_url,
+)
 
 class ChatRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=2000, description="用户问题")
