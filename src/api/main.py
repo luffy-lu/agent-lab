@@ -1,6 +1,8 @@
 import json
-import os
+import asyncio
+import time
 
+from llm import client
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -30,10 +32,11 @@ def echo(req: EchoRequest):
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 # SecretStr 不能直接传给 OpenAI SDK：str(SecretStr) 是 "**********"
-client = AsyncOpenAI(
-    api_key=settings.api_key.get_secret_value(),
-    base_url=settings.base_url,
-)
+# client = AsyncOpenAI(
+#     api_key=settings.api_key.get_secret_value(),
+#     base_url=settings.base_url,
+#     timeout=settings.timeout,
+# )
 
 class ChatRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=2000, description="用户问题")
@@ -93,3 +96,45 @@ async def chat_stream(req: ChatRequest):
 async def chat_stream_get(q: str):
     """给浏览器 EventSource 用：它只支持 GET"""
     return StreamingResponse(_stream_chat(q), media_type="text/event-stream", headers=SSE_HEADERS)
+
+class BatchRequest(BaseModel):
+    prompts: list[str] = Field(..., min_length=1, max_length=5)
+
+
+async def _ask(prompt: str) -> str:
+    resp = await client.chat.completions.create(
+        model=settings.model,
+        messages=[{"role": "user", "content": prompt}],
+        temperature=settings.temperature,
+        extra_body={"thinking": {"type": "disabled"}},
+    )
+    return resp.choices[0].message.content or ""
+
+
+@app.post("/batch")
+async def batch(req: BatchRequest):
+    t0 = time.perf_counter()
+    results = await asyncio.gather(*(_ask(p) for p in req.prompts))
+    return {"elapsed_seconds": round(time.perf_counter() - t0, 2), "results": results}
+
+# @app.post("/batch1")
+# async def batch(req: BatchRequest):
+#     t0 = time.perf_counter()
+#     results = []
+#     for p in req.prompts:
+#         try:
+#             results.append(await _ask(p))
+#         except Exception as e:
+#             results.append({"error": str(e)})
+#     return {"elapsed_seconds": round(time.perf_counter() - t0, 2), "results": results}
+
+@app.get("/block")
+async def block():
+    time.sleep(2)          # 同步阻塞：卡住整个事件循环
+    return {"mode": "block"}
+
+
+@app.get("/nonblock")
+async def nonblock():
+    await asyncio.sleep(2) # 异步等待：让出事件循环
+    return {"mode": "nonblock"}
