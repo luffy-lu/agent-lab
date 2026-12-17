@@ -1,3 +1,4 @@
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -6,12 +7,15 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         case_sensitive=False,
+        env_prefix="DEEPSEEK_",
         extra="ignore",
     )
 
-    deepseek_api_key: str
-    deepseek_base_url: str = "https://api.deepseek.com"
+    api_key: SecretStr
+    base_url: str = "https://api.deepseek.com"
     model: str = "deepseek-flash"
+    temperature: float = 0.1
+    timeout: float = 30.0
 
 
 settings = Settings()

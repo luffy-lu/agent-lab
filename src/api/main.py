@@ -30,7 +30,7 @@ def echo(req: EchoRequest):
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 # client = OpenAI(api_key=settings.deepseek_api_key, base_url=settings.deepseek_base_url)
-client = AsyncOpenAI(api_key=settings.deepseek_api_key, base_url=settings.deepseek_base_url)
+client = AsyncOpenAI(api_key=settings.api_key, base_url=settings.base_url)
 
 class ChatRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=2000, description="用户问题")
@@ -46,6 +46,7 @@ async def chat(req: ChatRequest):
             messages=[{"role": "user", "content": req.message}],
             # 思考模式默认开启，学 ReAct 阶段先关掉，输出更短更可控
             extra_body={"thinking": {"type": "disabled"}},
+            temperature=settings.temperature
         )
         return ChatResponse(reply=resp.choices[0].message.content)
     except Exception as e:
@@ -61,6 +62,7 @@ async def _stream_chat(message: str):
             messages=[{"role": "user", "content": message}],
             stream=True,
             extra_body={"thinking": {"type": "disabled"}},
+            temperature=settings.temperature
         )
         async for chunk in stream:
             if not chunk.choices:
