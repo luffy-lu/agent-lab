@@ -3,15 +3,22 @@ import os
 
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from openai import OpenAI, AsyncOpenAI
 from src.config import settings
 from fastapi.responses import StreamingResponse
 
 app = FastAPI(title="agent-lab")
 
+class EchoMeta(BaseModel):
+    """嵌套模型：验证 / 序列化会递归到这一层"""
+    source: str = Field(default="web", min_length=1, max_length=32)
+    tags: list[str] = Field(default_factory=list)
+
+
 class EchoRequest(BaseModel):
-    text: str
+    text: str = Field(..., min_length=1, max_length=200)
+    meta: EchoMeta | None = None
 
 @app.get("/health")
 def health():
@@ -19,14 +26,14 @@ def health():
 
 @app.post("/echo")
 def echo(req: EchoRequest):
-    return {"echo": req.text}
+    return {"echo": req.text, "meta": req.meta}
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 # client = OpenAI(api_key=settings.deepseek_api_key, base_url=settings.deepseek_base_url)
 client = AsyncOpenAI(api_key=settings.deepseek_api_key, base_url=settings.deepseek_base_url)
 
 class ChatRequest(BaseModel):
-    message: str
+    message: str = Field(..., min_length=1, max_length=2000, description="用户问题")
 
 class ChatResponse(BaseModel):
     reply: str
