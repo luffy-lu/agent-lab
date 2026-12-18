@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field, ValidationError
 from openai import OpenAI, AsyncOpenAI
 from src.config import settings
 from fastapi.responses import StreamingResponse
+from src.tools.registry import TOOLS, run_tool
 
 logger = logging.getLogger("agent_lab")
 
@@ -190,4 +191,32 @@ async def extract_resume(text: str) -> ResumeInfo:
 async def extract(req: ExtractRequest):
     return await extract_resume(req.text)
 
-    
+
+async def chat_with_tools(message: str, max_steps: int = 4, verbose: bool = True) -> str:
+    messages = [{"role": "user", "content": message}]
+    for step in range(1, max_steps + 1):
+        resp = await client.chat.completions.create(
+            model=settings.model,
+            messages=messages,
+            tools=TOOLS,
+            temperature=0,
+            extra_body={"thinking": {"type": "disabled"}},
+        )
+        msg = resp.choices[0].message
+        messages.append(msg)
+        if verbose:
+            print(f"[step {step}] content={msg.content!r}")
+        if not msg.tool_calls:
+            return msg.content or ""
+        for call in msg.tool_calls:
+            if verbose:
+                print(f"[step {step}] call {call.function.name}({call.function.arguments})")
+            result = run_tool(call.function.name, call.function.arguments)
+            print(result)
+            messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
+    return "超过最大步数，仍未得到最终回答"
+
+
+@app.post("/chat/tools", response_model=ChatResponse)
+async def chat_tools(req: ChatRequest):
+    return ChatResponse(reply=await chat_with_tools(req.message))
