@@ -159,13 +159,15 @@ asyncio.run(main())
 PYTHONPATH=. uv run python src/notebooks/0w-20261219/run_react.py
 ```
 
-**预期**：
+**预期**（最终回答的措辞每次可能不同，重点看 trace）：
 
 ```
-[step 1] call calculator({"expression": "(37*89+12)/5"})
+[step 1] call calculator({"expression": "(37*89+12)/5"}) -> 661.0
 [step 2] 最终回答
 661.0
 ```
+
+> 模型可能答 `661`、`661.0`，也可能附上"计算过程"、Markdown 加粗，甚至自加一行署名——这些都是 `msg.content` 的内容，不是循环出错。判据是：step 1 调用了 `calculator` 并拿到 661.0，step 2 有最终回答且数值正确。想让它只给数字，就在 `SYSTEM_PROMPT` 里加"最后只输出最终答案，不要解释、不要 Markdown、不要署名"。
 
 > 参考实现放在本节末尾，**先自己写 30 分钟再看**。
 
@@ -177,6 +179,53 @@ PYTHONPATH=. uv run python src/notebooks/0w-20261219/run_react.py
 - 推荐：给模块加一个 `last_trace: list`（后面接口要展示"思考过程"会用到）
 
 **S4 判据**：你能对着 trace 说出"第 1 步模型为什么选 calculator，而不是直接给答案"。
+
+**S4 参考实现（`last_trace` 方案）**
+
+模块顶部加一个全局变量：
+
+```python
+last_trace: list[dict] = []
+```
+
+`run` 里加了 `global`，并在建好本地 `trace` 之后把全局变量指向它：
+
+```python
+async def run(task: str, verbose: bool = True) -> str:
+    global last_trace
+    messages = [...]
+    trace = []
+    last_trace = trace      # 之后 trace.append 的内容，外部都能看到
+```
+
+测试：
+
+```python
+import asyncio
+
+import src.agents.react as react
+
+
+async def main():
+    reply = await react.run("计算 (37*89+12)/5", verbose=False)
+    print("reply:", reply)
+    for row in react.last_trace:
+        print(row)
+
+
+asyncio.run(main())
+```
+
+**预期**：
+
+```
+reply: 661
+{'step': 1, 'tool': 'calculator', 'args': '{"expression": "(37*89+12)/5"}', 'result': '661.0'}
+```
+
+注意要写 `react.last_trace`，不要 `from src.agents.react import last_trace`：`run` 会把模块里的 `last_trace` **重新绑定**到一个新列表，`from ... import` 拿到的是旧列表。
+
+> 并发提醒：全局 `last_trace` 只适合单人本地调试；同一进程同时跑两个 `run()` 会互相覆盖。后面接接口时改成每次调用传一个 `trace_out` 列表，或把结果作为返回值。
 
 ### S5（30 分钟）提交
 
@@ -245,6 +294,7 @@ PYTHONPATH=. uv run python src/notebooks/0w-20261219/run_react.py
 | 模型直接给答案，不调工具 | 工具 description 要写"什么时候该用"；system prompt 强调"需要计算就调 calculator"；temperature=0 |
 | `msg.tool_calls` 是 None 但回答不对 | 正常——模型选择直接答。加"请用工具计算"的提示，或换更明确的描述 |
 | 循环到 MAX_STEPS 还没答 | 看 trace：是不是参数错导致工具反复返回错误；把错误回喂模型后要求它修正 |
+| 最终回答多出"计算过程"、Markdown 或署名 | 这是模型生成的 `msg.content`，不是循环或工具的输出 | 正常；要约束就在 `SYSTEM_PROMPT` 里明确"只输出最终答案，不要解释/署名" |
 | 数学算错 | 检查 `eval` 结果；表达式里有中文/符号会返回错误字符串 |
 | 数学工具安全隐患 | 这里只允许数字和四则运算字符；生产环境不要用 `eval`，用 AST 解析或安全计算库 |
 | `ModuleNotFoundError: src` | 用 `PYTHONPATH=.` 运行脚本，或在仓库根目录用 `uv run` |

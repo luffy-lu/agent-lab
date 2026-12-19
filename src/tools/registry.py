@@ -1,6 +1,6 @@
 import json
 
-from src.tools.builtin import get_weather
+from src.tools.builtin import get_weather, calculator
 
 TOOLS = [
     {
@@ -16,10 +16,27 @@ TOOLS = [
                 "required": ["city"],
             },
         },
-    }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "calculator",
+            "description": "计算数学表达式。需要做算术运算时调用，参数是纯数字表达式。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "expression": {
+                        "type": "string",
+                        "description": "例如：(37*89+12)/5",
+                    }
+                },
+                "required": ["expression"],
+            },
+        },
+    },
 ]
 
-_HANDLERS = {"get_weather": get_weather}
+_HANDLERS = {"get_weather": get_weather, "calculator": calculator}
 
 
 def run_tool(name: str, arguments: str) -> str:
