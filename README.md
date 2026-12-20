@@ -3,7 +3,7 @@
 
 ## 课程
 
-- 课程手册（D0–D9）：[docs/lessons/README.md](docs/lessons/README.md)
+- 课程手册（D0–D16，W0–W2）：[docs/lessons/README.md](docs/lessons/README.md)
 
 ## 每日课程推送
 
