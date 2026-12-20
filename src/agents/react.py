@@ -1,3 +1,4 @@
+import asyncio
 import logging
 
 from src.config import settings
@@ -5,7 +6,7 @@ from src.llm import client
 from src.tools.registry import TOOLS, run_tool
 
 logger = logging.getLogger("agent_lab")
-last_trace: list[dict] = []
+# last_trace: list[dict] = []
 
 SYSTEM_PROMPT = (
     "你是一个会使用工具的助手。需要工具时先调用工具，拿到工具结果后再回答；"
@@ -13,16 +14,18 @@ SYSTEM_PROMPT = (
 )
 
 MAX_STEPS = 6
+TOOL_TIMEOUT = 10
 
 
 async def run(task: str, verbose: bool = True) -> str:
-    global last_trace
+    # global last_trace
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": task},
     ]
     trace = []
-    last_trace = trace
+    last_signature = None
+    # last_trace = trace
 
     for step in range(1, MAX_STEPS + 1):
         # TODO 1: 调模型，带 tools=TOOLS
@@ -43,7 +46,23 @@ async def run(task: str, verbose: bool = True) -> str:
             return msg.content or ""
         # TODO 4: 有 tool_calls → 逐个 run_tool，append tool 消息，trace 记录
         for call in msg.tool_calls:
-            result = run_tool(call.function.name, call.function.arguments)
+            # result = run_tool(call.function.name, call.function.arguments)
+            signature = (call.function.name, call.function.arguments)
+            if signature == last_signature:
+                return "检测到重复调用（同样的工具和参数），已停止。"
+            last_signature = signature
+
+            try:
+                result = await asyncio.wait_for(
+                    asyncio.to_thread(run_tool, call.function.name, call.function.arguments),
+                    timeout=TOOL_TIMEOUT,
+                )
+            except asyncio.TimeoutError:
+                result = f"工具执行超时（{TOOL_TIMEOUT}s）"
+
+            if not str(result).strip():
+                result = "（工具返回空结果）"
+
             trace.append({
                 "step":step,
                 "tool":call.function.name,
