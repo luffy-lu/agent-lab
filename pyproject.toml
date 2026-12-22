@@ -9,8 +9,11 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.168.0",
+    "fastembed>=0.10.0",
     "httpx>=0.29.0",
     "openai>=3.68.0",
+    "pgvector>=0.5.1",
+    "psycopg[binary]>=3.3.10",
     "pydantic-settings>=2.16.4",
     "pypdf>=7.4.2",
     "pytest>=9.2.0",
