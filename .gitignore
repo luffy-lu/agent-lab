@@ -18,3 +18,9 @@ venv/
 
 # Node
 node_modules/
+
+# RAG artifacts（可重建，体积大）
+data/rag/source.pdf
+data/rag/pages.jsonl
+data/rag/chunks_*.jsonl
+data/rag/eval_*.json
