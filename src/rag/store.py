@@ -12,7 +12,8 @@ import psycopg
 from pgvector import Vector
 from pgvector.psycopg import register_vector
 
-from src.rag.embed import embed_documents
+from src.rag.embed import embed_documents, embed_query
+
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "data" / "rag"
@@ -82,14 +83,53 @@ def ingest(strategy: str = "fixed") -> int:
     print(f"strategy={strategy} chunks={len(rows)} elapsed={time.perf_counter() - t0:.1f}s")
     return len(rows)
 
+def search(query: str, top_k: int = 5, strategy: str = "fixed") -> list[dict]:
+    query_vec = Vector(embed_query(query))
+    sql = """
+        SELECT chunk_id, page_start, page_end, content,
+               1 - (embedding <=> %s) AS score
+        FROM rag_chunks
+        WHERE strategy = %s
+        ORDER BY embedding <=> %s
+        LIMIT %s
+    """
+    with connect() as conn:
+        rows = conn.execute(sql, (query_vec, strategy, query_vec, top_k)).fetchall()
+    return [
+        {
+            "chunk_id": row[0],
+            "page_start": row[1],
+            "page_end": row[2],
+            "content": row[3],
+            "score": float(row[4]),
+        }
+        for row in rows
+    ]
+
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["ingest"])
-    parser.add_argument("--strategy", default="fixed")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_ingest = sub.add_parser("ingest")
+    p_ingest.add_argument("--strategy", default="fixed")
+
+    p_search = sub.add_parser("search")
+    p_search.add_argument("query")
+    p_search.add_argument("--strategy", default="fixed")
+    p_search.add_argument("--top-k", type=int, default=5)
     args = parser.parse_args()
+
     if args.command == "ingest":
         ingest(args.strategy)
+    else:
+        hits = search(args.query, top_k=args.top_k, strategy=args.strategy)
+        for rank, hit in enumerate(hits, start=1):
+            snippet = " ".join(hit["content"].split())[:70]
+            print(
+                f"#{rank} score={hit['score']:.3f} "
+                f"p.{hit['page_start']}-{hit['page_end']} | {snippet}"
+            )
 
 
 if __name__ == "__main__":
