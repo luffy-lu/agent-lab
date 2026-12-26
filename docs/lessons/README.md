@@ -23,7 +23,7 @@ Done    打勾清单（没全勾不进下一节）
 5. 每节结束 commit：`git commit -m "Dn: 主题"`。
 6. 每步标注了用时；超时就先跑通、后理解。
 
-## 课程表（W0–W2：12/11 – 12/27）
+## 课程表（W0–W3：12/11 – 1/3）
 
 | 编号 | 日期 | 主题 | 用时 | 课程文件 | 完成 |
 |---|---|---|---|---|---|
@@ -44,9 +44,17 @@ Done    打勾清单（没全勾不进下一节）
 | D14 | 12/25 周五 | 评测集与 Recall@5 | 2h | [D14-rag-eval-set.md](./D14-rag-eval-set.md) | ⬜ |
 | D15 | 12/26 周六 | 切片策略对比实验（fixed / heading / semantic） | 4h | [D15-rag-chunk-experiments.md](./D15-rag-chunk-experiments.md) | ⬜ |
 | D16 | 12/27 周日 | RAG 收口：对比表、错误分析与演示 | 4h | [D16-rag-wrap-up.md](./D16-rag-wrap-up.md) | ⬜ |
+| D17 | 12/28 周一 | 混合检索：BM25 + 向量 + RRF | 2h | [D17-rag-hybrid.md](./D17-rag-hybrid.md) | ⬜ |
+| D18 | 12/29 周二 | Rerank 与引用评测 | 2h | [D18-rag-rerank.md](./D18-rag-rerank.md) | ⬜ |
+| D19 | 12/30 周三 | RAG 服务化：FastAPI 接口 + 异步入库消费者 | 2h | [D19-rag-service.md](./D19-rag-service.md) | ⬜ |
+| D20 | 12/31 周四 | Java 业务层 1/2：Spring Boot、数据库、鉴权 | 2h | [D20-java-auth.md](./D20-java-auth.md) | ⬜ |
+| D21 | 1/1 周五 | Java 业务层 2/2：上传、MQ 异步摄入、问答代理 | 2h | [D21-java-upload-mq.md](./D21-java-upload-mq.md) | ⬜ |
+| D22 | 1/2 周六 | Docker Compose：双服务 + PostgreSQL + RabbitMQ | 4h | [D22-compose.md](./D22-compose.md) | ⬜ |
+| D23 | 1/3 周日 | Deep Chat 前端、全链路验收与 W3 报告 | 4h | [D23-frontend-wrap-up.md](./D23-frontend-wrap-up.md) | ⬜ |
 
 > 课程内容按逐日清单转换，编号只跟日历走，不跟学习进度走。
 > W2（RAG）从 12/21 周一开始。W1 总验收至少做到 7 项即可开工；D9 的收尾项没满分不阻塞 D10，W3 前补上。
+> W3（项目一 v1）从 12/28 周一开始，入口是 W2 的 eval 基线；D16 报告/周复盘没写完不阻塞 D17，W4 前补上。
 
 ## 一条贯穿全周的线
 
@@ -66,3 +74,13 @@ D10 解析 + 固定切片 → D11 embedding + pgvector → D12 top-k 检索
 ```
 
 每一步都留下能被下一步复用的产物：`pages.jsonl → chunks_*.jsonl → rag_chunks 表 → eval_*.json → rag-report.md`。
+
+## 一条贯穿 W3 的线
+
+```
+D17 BM25+向量+RRF → D18 rerank+引用评测 → D19 FastAPI /rag/ask + worker
+    → D20 Java 鉴权 → D21 Java 上传+MQ+聊天代理
+    → D22 Docker Compose 双服务 → D23 Deep Chat 前端 + 全链路验收
+```
+
+W3 的入口是 W2 已冻结的 25 题 eval；出口是 `docker compose up -d --build` 后在浏览器完成“上传 → READY → 提问 → 看到引用”。
