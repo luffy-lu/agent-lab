@@ -1,3 +1,4 @@
+```
 rag_eval.jsonl          ← 人工标注的题 + 标准答案页码
     │
     ▼ load_eval
@@ -12,3 +13,4 @@ answerable 的题目
     │
     ▼
 eval_<strategy>.json + 终端打印
+```
