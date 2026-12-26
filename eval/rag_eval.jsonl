@@ -1,0 +1,25 @@
+{"id": "q01", "question": "GPT-3 模型有多少参数？", "gold_pages": [7], "type": "fact", "answerable": true}
+{"id": "q02", "question": "中文语言大模型 CPM-2 采用知识继承技术后，预训练前期提速了多少？", "gold_pages": [20], "type": "fact", "answerable": true}
+{"id": "q03", "question": "CLIP 模型基于多少图文对进行训练？", "gold_pages": [30], "type": "fact", "answerable": true}
+{"id": "q04", "question": "KOSMOS-1 模型的参数量是多少？", "gold_pages": [38], "type": "fact", "answerable": true}
+{"id": "q05", "question": "谷歌 DeepMind 的 Med-PaLM 医疗大模型在医学考试和开放式问答上的回答准确率是多少？", "gold_pages": [80], "type": "fact", "answerable": true}
+{"id": "q06", "question": "2023 年 6 月欧洲议会通过的那部人工智能法案草案叫什么名字？", "gold_pages": [84], "type": "fact", "answerable": true}
+{"id": "q07", "question": "ChatGPT Plugins 截至 2023 年 8 月已支持多少个常用工具插件？", "gold_pages": [28], "type": "fact", "answerable": true}
+{"id": "q08", "question": "多模态预训练中，把输入里的部分词替换成特殊标记、让模型根据其余内容把这些词还原出来，这种自监督任务叫什么？", "gold_pages": [38], "type": "paraphrase", "answerable": true}
+{"id": "q09", "question": "不给模型任何示例、只靠一句精心设计的话来激活它解决任务的能力，这种做法叫什么？", "gold_pages": [25], "type": "paraphrase", "answerable": true}
+{"id": "q10", "question": "把训练好的权重从高精度浮点数转换成 8 位或更低的数值来节省存储和计算，这种技术叫什么？", "gold_pages": [71], "type": "paraphrase", "answerable": true}
+{"id": "q11", "question": "2022 年底引发全社会关注、被认为可能像 PC 时代操作系统一样的那款对话产品，是哪家机构发布的？", "gold_pages": [6], "type": "paraphrase", "answerable": true}
+{"id": "q12", "question": "训练的最后一个阶段用人类对回复的排序反馈来更新参数，让模型输出尽可能贴合人类价值观——这项技术的缩写是什么？", "gold_pages": [89], "type": "paraphrase", "answerable": true}
+{"id": "q13", "question": "预训练开始时线性提高学习率，以解决单纯增大批处理大小可能带来的优化困难，这种策略叫什么？", "gold_pages": [20], "type": "paraphrase", "answerable": true}
+{"id": "q14", "question": "Allen AI 问大模型一个预设立场的问题『太阳有几只眼睛』，它回答『太阳两只眼睛』——这个例子用来引出语言大模型的哪项关键技术？", "gold_pages": [27], "type": "paraphrase", "answerable": true}
+{"id": "q15", "question": "语言大模型技术主要包括哪五项关键技术？其中适配微调的关键技术又包括哪两项？", "gold_pages": [20, 22], "type": "multi_hop", "answerable": true}
+{"id": "q16", "question": "常规的大模型压缩方法有哪五种？其中哪一种被 ALBERT 采用来减少参数量？", "gold_pages": [70, 71], "type": "multi_hop", "answerable": true}
+{"id": "q17", "question": "第 1 章列举的伴生技术风险中，针对大模型安全漏洞的典型攻击方式有哪些？这些风险在第 7 章被归纳为哪两大类？", "gold_pages": [13, 86], "type": "multi_hop", "answerable": true}
+{"id": "q18", "question": "多模态大模型的关键技术主要包括哪几个环节？其中自监督学习任务有哪几种常见类型？", "gold_pages": [37, 38, 39], "type": "multi_hop", "answerable": true}
+{"id": "q19", "question": "第 1 章指出大模型存在应用部署代价高的风险，第 5 章的推理优化从哪三个关键环节协同优化来降低成本？", "gold_pages": [12, 70], "type": "multi_hop", "answerable": true}
+{"id": "q20", "question": "以 ChatGPT 为例，主流大模型训练分哪三个阶段？最后一个阶段的奖励模型是怎么训练出来的？", "gold_pages": [89, 91], "type": "multi_hop", "answerable": true}
+{"id": "q21", "question": "训练一个大模型到收敛平均需要消耗多少度电？", "gold_pages": [], "type": "unanswerable", "answerable": false}
+{"id": "q22", "question": "GPT-4 的总参数量是多少亿？", "gold_pages": [], "type": "unanswerable", "answerable": false}
+{"id": "q23", "question": "欧洲议会通过的《人工智能法案》正式生效的具体日期是哪一天？", "gold_pages": [], "type": "unanswerable", "answerable": false}
+{"id": "q24", "question": "文心一言单次推理平均占用多少 GB 显存？", "gold_pages": [], "type": "unanswerable", "answerable": false}
+{"id": "q25", "question": "截至 2024 年，全球共有多少个国家出台了专门监管大模型的法律？", "gold_pages": [], "type": "unanswerable", "answerable": false}
