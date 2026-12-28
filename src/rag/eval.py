@@ -7,7 +7,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from src.rag.store import search
+from src.rag.retriever import retrieve
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "data" / "rag"
@@ -24,7 +24,7 @@ def hit_at_k(hits: list[dict], gold_pages: list[int]) -> bool:
     return any(gold & set(range(h["page_start"], h["page_end"] + 1)) for h in hits)
 
 
-def evaluate(strategy: str = "fixed", k: int = 5) -> dict:
+def evaluate(strategy: str = "fixed", k: int = 5, mode: str = "vector") -> dict:
     rows = load_eval()
     answerable = [row for row in rows if row.get("answerable", True)]
     if not answerable:
@@ -32,7 +32,7 @@ def evaluate(strategy: str = "fixed", k: int = 5) -> dict:
 
     details: list[dict] = []
     for row in answerable:
-        hits = search(row["question"], top_k=k, strategy=strategy)
+        hits = retrieve(row["question"], top_k=k, strategy=strategy, mode=mode)
         details.append({
             "id": row["id"],
             "question": row["question"],
@@ -60,6 +60,7 @@ def evaluate(strategy: str = "fixed", k: int = 5) -> dict:
     }
     hits_count = sum(int(d["hit"]) for d in details)
     return {
+        "mode": mode,
         "strategy": strategy,
         "k": k,
         "n_answerable": len(answerable),
@@ -74,13 +75,19 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--strategy", default="fixed")
     parser.add_argument("--k", type=int, default=5)
+    parser.add_argument(
+        "--mode", default="vector",
+        choices=["vector", "bm25", "hybrid", "rerank"],
+    )
     args = parser.parse_args()
 
-    report = evaluate(args.strategy, args.k)
-    out = DATA_DIR / f"eval_{args.strategy}.json"
+    report = evaluate(args.strategy, args.k, args.mode)
+    name = (f"eval_{args.strategy}.json" if args.mode == "vector"
+            else f"eval_{args.mode}_{args.strategy}.json")
+    out = DATA_DIR / name
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(
-        f"strategy={report['strategy']} "
+        f"mode={report['mode']} strategy={report['strategy']} "
         f"Recall@{report['k']}={report['recall_at_k']:.3f} "
         f"({report['hits']}/{report['n_answerable']})"
     )

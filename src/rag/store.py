@@ -86,7 +86,7 @@ def ingest(strategy: str = "fixed") -> int:
 def search(query: str, top_k: int = 5, strategy: str = "fixed") -> list[dict]:
     query_vec = Vector(embed_query(query))
     sql = """
-        SELECT chunk_id, page_start, page_end, content,
+        SELECT doc_id, chunk_id, page_start, page_end, content,
                1 - (embedding <=> %s) AS score
         FROM rag_chunks
         WHERE strategy = %s
@@ -97,11 +97,12 @@ def search(query: str, top_k: int = 5, strategy: str = "fixed") -> list[dict]:
         rows = conn.execute(sql, (query_vec, strategy, query_vec, top_k)).fetchall()
     return [
         {
-            "chunk_id": row[0],
-            "page_start": row[1],
-            "page_end": row[2],
-            "content": row[3],
-            "score": float(row[4]),
+            "doc_id": row[0],
+            "chunk_id": row[1],
+            "page_start": row[2],
+            "page_end": row[3],
+            "content": row[4],
+            "score": float(row[5]),
         }
         for row in rows
     ]
