@@ -1,0 +1,464 @@
+{
+  "mode": "rerank",
+  "strategy": "semantic",
+  "n": 20,
+  "errors": 0,
+  "with_citation": 20,
+  "cited_gold_hits": 19,
+  "citation_page_hit_rate": 0.95,
+  "details": [
+    {
+      "id": "q01",
+      "question": "GPT-3 模型有多少参数？",
+      "gold_pages": [
+        7
+      ],
+      "citation_present": true,
+      "cited_pages": [
+        7
+      ],
+      "hit": true,
+      "answer": "GPT-3 模型有 1750 亿参数 [1]。\n\n证据：资料 [1] 提到 OpenAI 探索了 GPT-1（1.1 亿参数）、GPT-2（15 亿参数）以及 GPT-3（1750 亿参数）三个不同参数规模的模型 [1]。",
+      "sources": [
+        {
+          "n": 1,
+          "page_start": 7,
+          "page_end": 7
+        }
+      ]
+    },
+    {
+      "id": "q02",
+      "question": "中文语言大模型 CPM-2 采用知识继承技术后，预训练前期提速了多少？",
+      "gold_pages": [
+        20
+      ],
+      "citation_present": true,
+      "cited_pages": [
+        20
+      ],
+      "hit": true,
+      "answer": "CPM-2 采用知识继承技术后，预训练前期提速 37.5% [1]。",
+      "sources": [
+        {
+          "n": 1,
+          "page_start": 20,
+          "page_end": 20
+        }
+      ]
+    },
+    {
+      "id": "q03",
+      "question": "CLIP 模型基于多少图文对进行训练？",
+      "gold_pages": [
+        30
+      ],
+      "citation_present": true,
+      "cited_pages": [
+        30
+      ],
+      "hit": true,
+      "answer": "CLIP 模型基于 4 亿图文对进行训练 [1]。",
+      "sources": [
+        {
+          "n": 1,
+          "page_start": 30,
+          "page_end": 30
+        }
+      ]
+    },
+    {
+      "id": "q04",
+      "question": "KOSMOS-1 模型的参数量是多少？",
+      "gold_pages": [
+        38
+      ],
+      "citation_present": true,
+      "cited_pages": [
+        54,
+        55
+      ],
+      "hit": false,
+      "answer": "这份资料里没有足够信息回答这个问题。资料中仅提到 KOSMOS-2 的参数量为 1.6B [1]，并说明 KOSMOS-2 是在 KOSMOS-1 基础上开发的 [4]，但未给出 KOSMOS-1 的参数量。",
+      "sources": [
+        {
+          "n": 1,
+          "page_start": 54,
+          "page_end": 54
+        },
+        {
+          "n": 4,
+          "page_start": 55,
+          "page_end": 55
+        }
+      ]
+    },
+    {
+      "id": "q05",
+      "question": "谷歌 DeepMind 的 Med-PaLM 医疗大模型在医学考试和开放式问答上的回答准确率是多少？",
+      "gold_pages": [
+        80
+      ],
+      "citation_present": true,
+      "cited_pages": [
+        80
+      ],
+      "hit": true,
+      "answer": "谷歌 DeepMind 的 Med-PaLM 医疗大模型在医学考试和开放式问答上的回答准确率高达 86.5% [1]。",
+      "sources": [
+        {
+          "n": 1,
+          "page_start": 80,
+          "page_end": 80
+        }
+      ]
+    },
+    {
+      "id": "q06",
+      "question": "2023 年 6 月欧洲议会通过的那部人工智能法案草案叫什么名字？",
+      "gold_pages": [
+        84
+      ],
+      "citation_present": true,
+      "cited_pages": [
+        84
+      ],
+      "hit": true,
+      "answer": "2023 年 6 月欧洲议会通过的人工智能法案草案名为《人工智能法案》草案 [1]。",
+      "sources": [
+        {
+          "n": 1,
+          "page_start": 84,
+          "page_end": 84
+        }
+      ]
+    },
+    {
+      "id": "q07",
+      "question": "ChatGPT Plugins 截至 2023 年 8 月已支持多少个常用工具插件？",
+      "gold_pages": [
+        28
+      ],
+      "citation_present": true,
+      "cited_pages": [
+        28
+      ],
+      "hit": true,
+      "answer": "截至2023年8月，ChatGPT Plugins 已支持 480 个常用工具插件 [1]。",
+      "sources": [
+        {
+          "n": 1,
+          "page_start": 28,
+          "page_end": 28
+        }
+      ]
+    },
+    {
+      "id": "q08",
+      "question": "多模态预训练中，把输入里的部分词替换成特殊标记、让模型根据其余内容把这些词还原出来，这种自监督任务叫什么？",
+      "gold_pages": [
+        38
+      ],
+      "citation_present": true,
+      "cited_pages": [
+        38
+      ],
+      "hit": true,
+      "answer": "这种自监督任务叫**掩码语言建模（Masked Language Modeling，MLM）** [1]。\n\n依据：资料[1]指出，MLM 会将输入文本序列中的某些单词或标记替换为特殊的掩码标记[MASK]，然后要求预训练模型根据可见的多模态上下文预测这些被遮蔽的单词或标记 [1]。",
+      "sources": [
+        {
+          "n": 1,
+          "page_start": 38,
+          "page_end": 38
+        }
+      ]
+    },
+    {
+      "id": "q09",
+      "question": "不给模型任何示例、只靠一句精心设计的话来激活它解决任务的能力，这种做法叫什么？",
+      "gold_pages": [
+        25
+      ],
+      "citation_present": true,
+      "cited_pages": [
+        25
+      ],
+      "hit": true,
+      "answer": "这种做法叫零样本提示。[1]\n\n证据：资料指出，零样本提示“是指不使用任何示例数据，只依靠一个精心设计的提示来激活语言大模型中与目标任务相关的知识和能力”。[1]",
+      "sources": [
+        {
+          "n": 1,
+          "page_start": 25,
+          "page_end": 25
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "question": "把训练好的权重从高精度浮点数转换成 8 位或更低的数值来节省存储和计算，这种技术叫什么？",
+      "gold_pages": [
+        71
+      ],
+      "citation_present": true,
+      "cited_pages": [
+        71
+      ],
+      "hit": true,
+      "answer": "这种技术叫**量化** [1]。\n\n依据：资料指出，量化是一种将预训练模型中的权重从浮点数转换为低位数的技术，通常精度可降低到 8 位或更低，从而大大减少模型的存储空间和计算量 [1]。",
+      "sources": [
+        {
+          "n": 1,
+          "page_start": 71,
+          "page_end": 71
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "question": "2022 年底引发全社会关注、被认为可能像 PC 时代操作系统一样的那款对话产品，是哪家机构发布的？",
+      "gold_pages": [
+        6
+      ],
+      "citation_present": true,
+      "cited_pages": [
+        6
+      ],
+      "hit": true,
+      "answer": "这款产品是 OpenAI 发布的 ChatGPT [1]。资料提到，2022 年底由 OpenAI 发布的语言大模型 ChatGPT 引发社会广泛关注，并被认为很可能像 PC 时代的操作系统一样，成为未来人工智能领域的关键基础设施 [1]。",
+      "sources": [
+        {
+          "n": 1,
+          "page_start": 6,
+          "page_end": 6
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "question": "训练的最后一个阶段用人类对回复的排序反馈来更新参数，让模型输出尽可能贴合人类价值观——这项技术的缩写是什么？",
+      "gold_pages": [
+        89
+      ],
+      "citation_present": true,
+      "cited_pages": [
+        89,
+        91
+      ],
+      "hit": true,
+      "answer": "这项技术的缩写是 RLHF（基于人类反馈的强化学习）[1][3]。\n\n证据：资料指出，大模型训练的最后一个阶段是基于人类反馈的强化学习（Reinforcement learning from human feedback，RLHF）阶段，目标是让模型输出与人类价值观尽可能一致 [1]；该阶段中，人类对模型生成的多条回复进行评估并确定哪条更优，生成的人类偏好标签用于训练奖励模型，奖励模型再根据回复质量计算奖励，作为强化学习框架中的反馈来更新当前策略的模型参数，从而让模型输出更符合人类期望 [3]。",
+      "sources": [
+        {
+          "n": 1,
+          "page_start": 89,
+          "page_end": 89
+        },
+        {
+          "n": 3,
+          "page_start": 91,
+          "page_end": 91
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "question": "预训练开始时线性提高学习率，以解决单纯增大批处理大小可能带来的优化困难，这种策略叫什么？",
+      "gold_pages": [
+        20
+      ],
+      "citation_present": true,
+      "cited_pages": [
+        19,
+        20
+      ],
+      "hit": true,
+      "answer": "这种策略叫**热启动策略** [1]。\n\n资料原文指出：“第二种是热启动策略，在训练开始时线性地提高学习率，以解决在预训练中单纯增加批处理大小可能会导致优化困难问题。” [1]",
+      "sources": [
+        {
+          "n": 1,
+          "page_start": 19,
+          "page_end": 20
+        }
+      ]
+    },
+    {
+      "id": "q14",
+      "question": "Allen AI 问大模型一个预设立场的问题『太阳有几只眼睛』，它回答『太阳两只眼睛』——这个例子用来引出语言大模型的哪项关键技术？",
+      "gold_pages": [
+        27
+      ],
+      "citation_present": true,
+      "cited_pages": [
+        19,
+        20,
+        27
+      ],
+      "hit": true,
+      "answer": "这份资料里没有足够信息回答这个问题。\n\n资料[1]只描述了 Allen AI 发现 GPT-3 在处理预设立场的常识性问题（如“太阳有几只眼睛？”）时会给出“太阳两只眼睛”的荒谬回复，但并未说明这个例子用来引出哪项关键技术。资料[2]列举了语言大模型的关键技术（模型预训练、适配微调、提示学习、知识增强和工具学习等），但未将该例子与其中任何一项关联。",
+      "sources": [
+        {
+          "n": 1,
+          "page_start": 27,
+          "page_end": 27
+        },
+        {
+          "n": 2,
+          "page_start": 19,
+          "page_end": 20
+        }
+      ]
+    },
+    {
+      "id": "q15",
+      "question": "语言大模型技术主要包括哪五项关键技术？其中适配微调的关键技术又包括哪两项？",
+      "gold_pages": [
+        20,
+        22
+      ],
+      "citation_present": true,
+      "cited_pages": [
+        19,
+        20,
+        22
+      ],
+      "hit": true,
+      "answer": "语言大模型技术主要包括模型预训练、适配微调、提示学习、知识增强和工具学习这五项关键技术[1]。其中，适配微调的关键技术包括指令微调和参数高效学习这两项[3]。",
+      "sources": [
+        {
+          "n": 1,
+          "page_start": 19,
+          "page_end": 20
+        },
+        {
+          "n": 3,
+          "page_start": 22,
+          "page_end": 22
+        }
+      ]
+    },
+    {
+      "id": "q16",
+      "question": "常规的大模型压缩方法有哪五种？其中哪一种被 ALBERT 采用来减少参数量？",
+      "gold_pages": [
+        70,
+        71
+      ],
+      "citation_present": true,
+      "cited_pages": [
+        70,
+        71
+      ],
+      "hit": true,
+      "answer": "常规的大模型压缩方法有五种：模型稀疏化、权重矩阵分解、模型参数共享、蒸馏和量化 [1]。其中，ALBERT 采用了模型参数共享（权重共享）的方式来减少参数量 [1]。",
+      "sources": [
+        {
+          "n": 1,
+          "page_start": 70,
+          "page_end": 71
+        }
+      ]
+    },
+    {
+      "id": "q17",
+      "question": "第 1 章列举的伴生技术风险中，针对大模型安全漏洞的典型攻击方式有哪些？这些风险在第 7 章被归纳为哪两大类？",
+      "gold_pages": [
+        13,
+        86
+      ],
+      "citation_present": true,
+      "cited_pages": [
+        13,
+        88
+      ],
+      "hit": true,
+      "answer": "结论：资料[1]列出的针对大模型安全漏洞的典型攻击方式包括数据投毒攻击、对抗样本攻击、模型窃取攻击、后门攻击、指令攻击 [1]。但资料中没有出现“第 1 章”或“伴生技术风险”的表述，因此无法确认这些内容是否属于第 1 章列举的伴生技术风险。关于第 7 章的“两大类”归纳，资料[3]分别提到“恶意攻击下的安全风险”和“后门攻击带来的恶意输出” [3]，但资料未明确说明这就是第 7 章对上述风险的两大类归纳，因此这份资料里没有足够信息回答“被归纳为哪两大类”这一问题。",
+      "sources": [
+        {
+          "n": 1,
+          "page_start": 13,
+          "page_end": 13
+        },
+        {
+          "n": 3,
+          "page_start": 88,
+          "page_end": 88
+        }
+      ]
+    },
+    {
+      "id": "q18",
+      "question": "多模态大模型的关键技术主要包括哪几个环节？其中自监督学习任务有哪几种常见类型？",
+      "gold_pages": [
+        37,
+        38,
+        39
+      ],
+      "citation_present": true,
+      "cited_pages": [
+        37,
+        38
+      ],
+      "hit": true,
+      "answer": "多模态大模型的关键技术主要包括预训练数据收集、基础模型构建、自监督学习与模型优化训练、下游任务微调四个环节 [1]。其中，以视觉-语言数据的联合学习为例，常用的自监督学习任务类型包括掩码语言建模（Masked Language Modeling，MLM）[2]。资料中仅列举了这一种类型，未提及其他常见类型。",
+      "sources": [
+        {
+          "n": 1,
+          "page_start": 37,
+          "page_end": 37
+        },
+        {
+          "n": 2,
+          "page_start": 38,
+          "page_end": 38
+        }
+      ]
+    },
+    {
+      "id": "q19",
+      "question": "第 1 章指出大模型存在应用部署代价高的风险，第 5 章的推理优化从哪三个关键环节协同优化来降低成本？",
+      "gold_pages": [
+        12,
+        70
+      ],
+      "citation_present": true,
+      "cited_pages": [
+        70
+      ],
+      "hit": true,
+      "answer": "第 5 章的推理优化从模型压缩、推理引擎、服务部署三个关键环节开展协同优化，以降低时延、提升服务吞吐，从而降低成本 [1]。\n\n证据：资料指出“可以从模型压缩、推理引擎、服务部署三个关键环节，开展全方位的协同优化，在降低时延提升用户体验的同时，最大化提升服务吞吐，做到低时延、高吞吐” [1]；并说明大模型推理效率的提升“还能显著降低开发成本” [1]。",
+      "sources": [
+        {
+          "n": 1,
+          "page_start": 70,
+          "page_end": 70
+        }
+      ]
+    },
+    {
+      "id": "q20",
+      "question": "以 ChatGPT 为例，主流大模型训练分哪三个阶段？最后一个阶段的奖励模型是怎么训练出来的？",
+      "gold_pages": [
+        89,
+        91
+      ],
+      "citation_present": true,
+      "cited_pages": [
+        89,
+        91
+      ],
+      "hit": true,
+      "answer": "主流大模型训练分为预训练、有监督微调、基于反馈的强化学习微调三个阶段 [1]。最后一个阶段（RLHF）中的奖励模型训练方式是：人类对模型生成的多条不同回复进行评估，这些回复两两组合，由人类确定哪条更优，生成的人类偏好标签使奖励模型能学习并拟合人类的偏好 [2]。",
+      "sources": [
+        {
+          "n": 1,
+          "page_start": 89,
+          "page_end": 89
+        },
+        {
+          "n": 2,
+          "page_start": 91,
+          "page_end": 91
+        }
+      ]
+    }
+  ]
+}

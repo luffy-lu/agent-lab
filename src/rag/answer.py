@@ -8,7 +8,8 @@ import re
 
 from src.config import settings
 from src.llm import client
-from src.rag.store import search
+# from src.rag.store import search
+from src.rag.retriever import DEFAULT_STRATEGY, retrieve
 
 RAG_SYSTEM_PROMPT = """你是资料问答助手。只能依据下面的资料回答，不得使用资料之外的知识。
 规则：
@@ -35,8 +36,14 @@ def cited_sources(text: str, hits: list[dict]) -> list[dict]:
     return [{"n": n, **hits[n - 1]} for n in numbers if 1 <= n <= len(hits)]
 
 
-async def answer(question: str, top_k: int = 5) -> dict:
-    hits = search(question, top_k=top_k)
+async def answer(
+    question: str,
+    top_k: int = 5,
+    mode: str = "rerank",
+    strategy: str = DEFAULT_STRATEGY,
+) -> dict:
+    # hits = search(question, top_k=top_k)
+    hits = retrieve(question, top_k=top_k, strategy=strategy, mode=mode)
     if not hits:
         return {"answer": "这份资料里没有足够信息回答这个问题。", "sources": []}
 
@@ -58,9 +65,12 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("question")
     parser.add_argument("--top-k", type=int, default=5)
+    parser.add_argument("--mode", default="rerank",
+                        choices=["vector", "bm25", "hybrid", "rerank"])
+    parser.add_argument("--strategy", default=DEFAULT_STRATEGY)
     args = parser.parse_args()
 
-    result = asyncio.run(answer(args.question, top_k=args.top_k))
+    result = asyncio.run(answer(args.question, top_k=args.top_k, mode=args.mode, strategy=args.strategy))
     print(result["answer"])
     print("\n来源：")
     for source in result["sources"]:
