@@ -107,6 +107,33 @@ def search(query: str, top_k: int = 5, strategy: str = "fixed") -> list[dict]:
         for row in rows
     ]
 
+def replace_document_chunks(doc_id: str, strategy: str, chunks: list[dict]) -> int:
+    """用一份文档的 chunks 替换它在 rag_chunks 里的向量。"""
+    if not chunks:
+        raise ValueError("没有可入库的 chunks")
+    ensure_schema()
+    embeddings = embed_documents([c["content"] for c in chunks])
+    rows = [
+        (
+            doc_id, strategy, c["chunk_id"],
+            c["page_start"], c["page_end"], c["content"], Vector(vec),
+        )
+        for c, vec in zip(chunks, embeddings, strict=True)
+    ]
+    with connect() as conn:
+        with conn.transaction():
+            conn.execute("DELETE FROM rag_chunks WHERE doc_id = %s", (doc_id,))
+            with conn.cursor() as cur:
+                cur.executemany(
+                    """
+                    INSERT INTO rag_chunks
+                        (doc_id, strategy, chunk_id, page_start, page_end, content, embedding)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s)
+                    """,
+                    rows,
+                )
+    return len(rows)
+
 
 def main() -> None:
     parser = argparse.ArgumentParser()

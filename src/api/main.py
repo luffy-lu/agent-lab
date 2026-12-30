@@ -10,10 +10,12 @@ from openai import OpenAI, AsyncOpenAI
 from src.config import settings
 from fastapi.responses import StreamingResponse
 from src.tools.registry import TOOLS, run_tool
+from src.api.rag_routes import router as rag_router
 
 logger = logging.getLogger("agent_lab")
 
 app = FastAPI(title="agent-lab")
+app.include_router(rag_router)
 
 class EchoMeta(BaseModel):
     """嵌套模型：验证 / 序列化会递归到这一层"""
