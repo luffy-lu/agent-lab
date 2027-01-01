@@ -24,3 +24,6 @@ data/rag/source.pdf
 data/rag/pages.jsonl
 data/rag/chunks_*.jsonl
 data/rag/eval_*.json
+
+# 上传的测试 PDF（D20 起 uploads 是 Java/Python 共享目录，文件不进仓库）
+uploads/
