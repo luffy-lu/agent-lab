@@ -1,0 +1,92 @@
+name: agent-lab
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql/w3_schema.sql:/docker-entrypoint-initdb.d/001-w3.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  ai-api:
+    build: .
+    env_file: .env
+    environment:
+      RAG_DATABASE_URL: postgresql://postgres:postgres@postgres:5432/postgres
+      UPLOAD_DIR: /uploads
+      FASTEMBED_CACHE_PATH: /models
+      HF_ENDPOINT: ${HF_ENDPOINT:-https://hf-mirror.com}
+    volumes:
+      - ./uploads:/uploads
+      - model_cache:/models
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  ai-worker:
+    build: .
+    command: [".venv/bin/python", "-m", "src.rag.worker"]
+    env_file: .env
+    environment:
+      RAG_DATABASE_URL: postgresql://postgres:postgres@postgres:5432/postgres
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/%2F
+      UPLOAD_DIR: /uploads
+      RAG_STRATEGY: semantic
+      FASTEMBED_CACHE_PATH: /models
+      HF_ENDPOINT: ${HF_ENDPOINT:-https://hf-mirror.com}
+    volumes:
+      - ./uploads:/uploads
+      - model_cache:/models
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  java-api:
+    build: ./java-api
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/postgres
+      RABBITMQ_HOST: rabbitmq
+      AI_BASE_URL: http://ai-api:8000
+      UPLOAD_DIR: /uploads
+      APP_JWT_SECRET: ${APP_JWT_SECRET-dev-only-secret-change-me-32chars}
+    volumes:
+      - ./uploads:/uploads
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      ai-api:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  model_cache:
