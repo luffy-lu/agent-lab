@@ -21,3 +21,12 @@ uv sync
 PYTHONPATH=. uv run python -m src.rag.answer "文档里有什么……"
 PYTHONPATH=. uv run python -m src.rag.eval --strategy fixed --k 5
 ```
+
+## W3：Docker Compose 双服务（草稿，D23 正式整理）
+
+一条命令起 postgres、rabbitmq、ai-api、ai-worker、java-api 五个服务：
+
+```bash
+docker compose up -d --build
+docker compose ps
+```
